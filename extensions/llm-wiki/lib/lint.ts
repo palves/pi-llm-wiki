@@ -13,7 +13,7 @@ import { repairLegacyKnowledgeDocuments } from "./legacy-repair.js";
 import { appendEvent, rebuildMetadata, rebuildMetadataLight } from "./metadata.js";
 import { readQmdIndexStatus } from "./qmd-indexing.js";
 import { checkTopicMapDrift } from "./topic-map.js";
-import { fmtDate, slugify, type VaultPaths, writeJson } from "./utils.js";
+import { atomicWriteFile, fmtDate, slugify, type VaultPaths, writeJson } from "./utils.js";
 import {
   assertWritableVault,
   compareCodePoint,
@@ -235,7 +235,7 @@ export async function runWikiLint(
   });
   if (autoFix && reportPath) {
     mkdirSync(paths.outputs, { recursive: true });
-    writeFileSync(reportPath, `${reportLines.join("\n")}\n`, "utf8");
+    atomicWriteFile(reportPath, `${reportLines.join("\n")}\n`);
     appendEvent(paths, {
       kind: "lint",
       orphans,

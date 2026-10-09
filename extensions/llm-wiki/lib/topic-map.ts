@@ -6,7 +6,6 @@ import {
   readdirSync,
   readFileSync,
   type Stats,
-  writeFileSync,
 } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import {
@@ -15,7 +14,7 @@ import {
   writeKnowledgeDocumentFile,
 } from "./knowledge-document.js";
 import { type Registry, rebuildMetadataLight } from "./metadata.js";
-import { fmtDate, readJson, type VaultPaths, writeJson } from "./utils.js";
+import { atomicWriteFile, fmtDate, readJson, type VaultPaths, writeJson } from "./utils.js";
 import { compareCodePoint } from "./vault-format.js";
 
 /**
@@ -893,7 +892,7 @@ function appendUnplacedToMapPage(
   // Hand-written page without frontmatter: append to the raw text.
   const updatedRaw = insertIntoBucket(existingRaw, additions, s.notPlacedYet);
   if (updatedRaw === existingRaw) return false;
-  writeFileSync(file, updatedRaw.endsWith("\n") ? updatedRaw : `${updatedRaw}\n`, "utf-8");
+  atomicWriteFile(file, updatedRaw.endsWith("\n") ? updatedRaw : `${updatedRaw}\n`);
   return true;
 }
 
