@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { type Document, isAlias, isMap, isScalar, isSeq, parseAllDocuments, stringify } from "yaml";
+import { atomicWriteFile } from "./utils.js";
 
 export const FRONTMATTER_MAX_BYTES = 128 * 1024;
 export const FRONTMATTER_MAX_DEPTH = 32;
@@ -694,5 +695,14 @@ export function writeKnowledgeDocumentFile(
   opts?: { flag?: "w" | "wx" },
 ): void {
   const content = serializeKnowledgeDocument(document);
-  writeFileSync(path, content, { encoding: "utf8", flag: opts?.flag ?? "w" });
+  if (opts?.flag === "wx") {
+    // The observation probe's exclusive create: its guarantee is EEXIST when
+    // the target already exists, and a rename would replace the file instead
+    // of refusing, so this branch stays an in-place open with "wx".
+    writeFileSync(path, content, { encoding: "utf8", flag: "wx" });
+    return;
+  }
+  // Pages are read as authoritative while they are being replaced -- recall parses
+  // them for retrieval -- so the bytes go in by rename rather than in place.
+  atomicWriteFile(path, content);
 }
