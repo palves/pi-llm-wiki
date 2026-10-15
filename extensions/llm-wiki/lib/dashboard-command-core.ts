@@ -1,6 +1,7 @@
 import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import { collectDashboardStats, type DashboardStats } from "./dashboard.js";
 import type { Runtime } from "./runtime.js";
+import { ctxSessionId } from "./utils.js";
 
 const TYPE_ORDER = [
   "concept",
@@ -66,7 +67,7 @@ export function registerDashboardCommand(
         ctx.ui.notify("LLM Wiki: /wiki-dashboard requires an interactive UI.", "warning");
         return;
       }
-      await show(ctx.ui, renderStatsLines(await collectDashboardStats(ctx.cwd)));
+      await show(ctx.ui, renderStatsLines(await collectDashboardStats(ctx.cwd, ctxSessionId(ctx))));
     },
   });
 }
