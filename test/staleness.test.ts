@@ -143,7 +143,10 @@ function sessionCtx(root: string, statuses: string[]) {
   return {
     cwd: root,
     hasUI: true,
-    ui: { setStatus: (_key: string, value: string) => statuses.push(value) },
+    ui: {
+      setStatus: (_key: string, value: string) => statuses.push(value),
+      notify: () => {},
+    },
     model: { id: "test" },
   };
 }

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+- **Per-line footer opt-outs `llm-wiki.statusBadge` and `llm-wiki.statusModel`**: each of the two status lines the extension holds in the footer (`llm-wiki`, the "wiki is loaded" badge, and `llm-wiki-model`, the active background task model) can now be hidden on its own. The footer row is shared with other extensions and clips what does not fit, and `notices` was the only setting reaching these lines, so freeing one line cost every transcript notice too. Both default `true` and only an explicit `false` hides a line, and a hidden line clears its slot, since the line is normally already on the screen by the time the setting is turned off. `statusBadge` covers the whole `llm-wiki` slot, the per-turn recall-count rewrite included, so hiding a line is not undone by the next recall. `/wiki-model` still reports the new model as a notice and writes the footer line only when `statusModel` allows it. Both settings surface in `/wiki-settings`, where toggling either recomputes the two lines on the spot. One-shot vault messages (first-run creation, blocked setup, repaired doubled layout, external-change metadata rebuild) now send a transcript notice beside the footer write, and the footer write itself follows the new `statusBadge`. Tests in `test/visible-activity.test.ts` cover both resolvers' polarity, the settings parse including non-boolean rejection, and every gate combination.
+
+### Changed
+- **`llm-wiki.notices` reaches the transcript only.** The session notice, the observe/retro reminder and the background task reports are what it silences, which is what its name and its own description have always said. Until now it took the footer with it, so switching it off hid the two session-start lines and stopped the per-turn recall count too. Anyone running `notices: false` sees the footer back, recall count included, and `"statusBadge": false, "statusModel": false` restores that silence as a decision about the footer instead of arriving as a side effect of muting the conversation. PR #83 installed the broader reading as a regression fix and PR #84 pinned it with tests, and neither touched the description, which has promised a status line in quiet mode throughout. The one-off setup and integrity messages carry a transcript notice beside the status line, so a `statusBadge: false` user still hears about a vault that cannot be used instead of losing the message along with the row.
+
 ## [0.13.2] - 2026-12-17
 
 ### Added
